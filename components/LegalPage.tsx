@@ -14,6 +14,7 @@ type LegalPageProps = {
   title: string;
   intro: ReactNode;
   children: ReactNode;
+  lastUpdated?: string;
 };
 
 export function LegalSection({
@@ -38,6 +39,7 @@ export default function LegalPage({
   title,
   intro,
   children,
+  lastUpdated = legalLastUpdated,
 }: LegalPageProps) {
   return (
     <main className="fmc-surface flex-1">
@@ -46,7 +48,7 @@ export default function LegalPage({
           <p className="text-sm text-[#72007E]">{eyebrow}</p>
           <h1 className="mt-2 text-3xl text-[#17001C]">{title}</h1>
           <p className="mt-2 text-sm text-[#17001C]/80">
-            Last updated {legalLastUpdated}
+            Last updated {lastUpdated}
           </p>
           <div className="mt-4 text-[#17001C]/80">{intro}</div>
         </div>

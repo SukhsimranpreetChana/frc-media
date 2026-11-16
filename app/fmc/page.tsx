@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import latest from "@/public/fmc/latest.json";
 
 export const metadata: Metadata = {
@@ -313,6 +314,24 @@ export default function FmcPage() {
               listed on Canva.
             </p>
           </div>
+        </div>
+
+        <div className="scrap-card mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg text-[#17001C]">
+              Found a bug or have an idea?
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#17001C]/85">
+              Tell the FMC team what broke, what you&apos;d like next, or what
+              you&apos;re stuck on.
+            </p>
+          </div>
+          <Link
+            className="font-primary fmc-button fmc-button--primary inline-flex h-11 shrink-0 items-center justify-center px-5 text-sm"
+            href="/fmc/feedback"
+          >
+            Report a bug or request a feature
+          </Link>
         </div>
       </section>
     </main>

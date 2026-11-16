@@ -12,6 +12,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       eyebrow="Legal"
+      lastUpdated="November 15, 2026"
       intro={
         <p>
           This policy explains what information the FIRST Media Community (FMC)
@@ -37,6 +38,13 @@ export default function PrivacyPage() {
           <li>
             <strong>Commission requests:</strong> the title, link, and cost
             range you submit.
+          </li>
+          <li>
+            <strong>FMC feedback form:</strong> the type of feedback, the app,
+            FMC version and operating system, the title and description you
+            write, and the email address or Discord handle you add, if you
+            choose to. It is only seen by FMC admins, and your contact details
+            are only used to follow up about that report.
           </li>
         </ul>
       </LegalSection>
@@ -68,6 +76,7 @@ export default function PrivacyPage() {
           <li>To show the uploader&apos;s name or handle as credit</li>
           <li>To reply to messages sent through the contact form</li>
           <li>To list commission opportunities</li>
+          <li>To fix bugs and plan features in the FMC plugins</li>
           <li>To keep the site secure and prevent spam</li>
         </ul>
       </LegalSection>
@@ -91,7 +100,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Supabase</strong> stores upload details, commission
-            listings, and site settings.
+            listings, FMC feedback, and site settings.
           </li>
           <li>
             <strong>Google Drive</strong> stores uploaded media files.
@@ -121,7 +130,8 @@ export default function PrivacyPage() {
         <p>
           Uploads and listings stay until they are removed by an admin or at
           your request. Contact form emails stay in our inbox until we delete
-          them. Rate-limit records disappear on their own within minutes, and
+          them. FMC feedback stays until it is no longer needed to fix or plan
+          FMC, or until you ask us to delete it. Rate-limit records disappear on their own within minutes, and
           admin login sessions expire after 8 hours.
         </p>
       </LegalSection>

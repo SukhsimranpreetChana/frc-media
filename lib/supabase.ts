@@ -4,6 +4,8 @@ import type {
   CommissionRecord,
   CommissionRequest,
   CommissionRequestRecord,
+  FmcFeedback,
+  FmcFeedbackRecord,
   FooterHandle,
   FooterHandleRecord,
   MediaClip,
@@ -537,4 +539,59 @@ export async function updateFooterHandleForAdmin(
   }
 
   return mapFooterHandleRecord(data);
+}
+
+function mapFmcFeedbackRecord(record: FmcFeedbackRecord): FmcFeedback {
+  return {
+    id: record.id,
+    kind: record.kind,
+    app: record.app,
+    fmcVersion: record.fmc_version,
+    os: record.os,
+    title: record.title,
+    description: record.description,
+    contact: record.contact ?? undefined,
+    createdAt: record.created_at,
+  };
+}
+
+export async function createFmcFeedback(input: {
+  kind: string;
+  app: string;
+  fmcVersion: string;
+  os: string;
+  title: string;
+  description: string;
+  contact?: string;
+}) {
+  const { error } = await getSupabaseAdminClient()
+    .from("fmc_feedback")
+    .insert({
+      kind: input.kind,
+      app: input.app,
+      fmc_version: input.fmcVersion,
+      os: input.os,
+      title: input.title,
+      description: input.description,
+      contact: input.contact ?? null,
+    });
+
+  if (error) {
+    throw new Error(`Unable to save FMC feedback: ${error.message}`);
+  }
+}
+
+export async function getFmcFeedbackForAdmin() {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("fmc_feedback")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500)
+    .returns<FmcFeedbackRecord[]>();
+
+  if (error) {
+    throw new Error("Unable to load FMC feedback.");
+  }
+
+  return (data || []).map(mapFmcFeedbackRecord);
 }
