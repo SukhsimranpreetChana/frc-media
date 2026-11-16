@@ -180,17 +180,12 @@ create index if not exists fmc_feedback_created_at_idx
 
 alter table public.fmc_feedback enable row level security;
 
+-- No policies for anon or authenticated: with RLS on and no policies, only
+-- the service role (the site's server routes) can insert or read feedback.
+-- Drops the public insert policy from earlier drafts if it exists. The grants
+-- are removed as well, so a missing policy is never the only guard.
 drop policy if exists "Public can submit FMC feedback" on public.fmc_feedback;
-create policy "Public can submit FMC feedback"
-  on public.fmc_feedback
-  for insert
-  to anon, authenticated
-  with check (true);
-
--- No select, update or delete policies: with RLS on, only the service role
--- (the admin dashboard's server routes) can read feedback. The grants are
--- removed as well, so a missing policy is never the only guard.
-revoke select, update, delete, truncate on public.fmc_feedback from anon, authenticated;
+revoke insert, select, update, delete, truncate on public.fmc_feedback from anon, authenticated;
 
 -- Media uploads and admin moderation are performed by server-only routes using
 -- SUPABASE_SERVICE_ROLE_KEY, which bypasses RLS. Do not expose the service-role

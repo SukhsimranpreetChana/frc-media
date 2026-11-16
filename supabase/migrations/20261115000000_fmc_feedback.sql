@@ -3,8 +3,8 @@
 --
 -- The website saves feedback through /api/fmc-feedback with
 -- SUPABASE_SERVICE_ROLE_KEY (server only), and the admin dashboard reads it
--- the same way. The anon key can insert a row (the same as commission
--- requests) but can never read, change or delete one.
+-- the same way. The anon key can't insert, read, change or delete rows, so
+-- the form's honeypot, rate limit and validation can't be bypassed.
 
 create extension if not exists "pgcrypto";
 
@@ -36,14 +36,9 @@ create index if not exists fmc_feedback_created_at_idx
 
 alter table public.fmc_feedback enable row level security;
 
+-- No policies for anon or authenticated: with RLS on and no policies, only
+-- the service role (the site's server routes) can insert or read feedback.
+-- Drops the public insert policy from earlier drafts if it exists. The grants
+-- are removed as well, so a missing policy is never the only guard.
 drop policy if exists "Public can submit FMC feedback" on public.fmc_feedback;
-create policy "Public can submit FMC feedback"
-  on public.fmc_feedback
-  for insert
-  to anon, authenticated
-  with check (true);
-
--- No select, update or delete policies: with RLS on, only the service role
--- (the admin dashboard's server routes) can read feedback. The grants are
--- removed as well, so a missing policy is never the only guard.
-revoke select, update, delete, truncate on public.fmc_feedback from anon, authenticated;
+revoke insert, select, update, delete, truncate on public.fmc_feedback from anon, authenticated;
