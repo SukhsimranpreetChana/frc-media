@@ -110,3 +110,27 @@ export type FooterHandleRecord = {
   profile_image_url: string | null;
   created_at: string;
 };
+
+export type FmcFeedback = {
+  id: string;
+  kind: string;
+  app: string;
+  fmcVersion: string;
+  os: string;
+  title: string;
+  description: string;
+  contact?: string;
+  createdAt: string;
+};
+
+export type FmcFeedbackRecord = {
+  id: string;
+  kind: string;
+  app: string;
+  fmc_version: string;
+  os: string;
+  title: string;
+  description: string;
+  contact: string | null;
+  created_at: string;
+};

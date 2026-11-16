@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import ClipAdmin from "@/components/ClipAdmin";
 import CommissionsAdmin from "@/components/CommissionsAdmin";
+import FmcFeedbackAdmin from "@/components/FmcFeedbackAdmin";
 import FooterHandlesAdmin from "@/components/FooterHandlesAdmin";
 
 type AdminMode = "locked" | "admin";
@@ -97,6 +98,7 @@ export default function AdminGate() {
         <ClipAdmin />
         <CommissionsAdmin />
         <FooterHandlesAdmin />
+        <FmcFeedbackAdmin />
       </>
     );
   }
