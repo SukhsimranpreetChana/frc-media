@@ -787,7 +787,7 @@ function getDriveDownloadUrl(fileId: string) {
 }
 
 function getDrivePreviewUrl(fileId: string) {
-  return `/api/media/thumbnail?fileId=${encodeURIComponent(fileId)}&size=800`;
+  return `/api/media/thumbnail?fileId=${encodeURIComponent(fileId)}&size=800&v=2`;
 }
 
 // ---------------------------------------------------------------------------

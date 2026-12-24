@@ -175,7 +175,7 @@ export default function BrandKitAdmin() {
                         <img
                           alt={file.name}
                           className="h-full w-full object-contain"
-                          src={`/api/media/thumbnail?fileId=${encodeURIComponent(file.fileId)}&size=400`}
+                          src={`/api/media/thumbnail?fileId=${encodeURIComponent(file.fileId)}&size=400&v=2`}
                         />
                       </a>
                     ))}

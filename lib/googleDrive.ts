@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "fs/promises";
 import path from "path";
+import { createTransparentPreview, transparentTypes } from "@/lib/transparentPreview";
 
 type GoogleTokenResponse = {
   access_token?: string;
@@ -19,6 +20,7 @@ type GoogleDriveFile = {
   id: string;
   name?: string;
   mimeType?: string;
+  size?: string;
   webViewLink?: string;
   webContentLink?: string;
   thumbnailLink?: string;
@@ -580,13 +582,15 @@ async function findGoogleDriveFileInFolder(input: {
   return data.files?.[0];
 }
 
+const maxTransparentPreviewBytes = 20 * 1024 * 1024;
+
 export async function getGoogleDrivePreviewImage(
   fileId: string,
   size?: number,
 ): Promise<GoogleDrivePreviewImage> {
   const accessToken = await getGoogleAccessToken();
   const params = new URLSearchParams({
-    fields: "id,name,mimeType,thumbnailLink",
+    fields: "id,name,mimeType,size,thumbnailLink",
     supportsAllDrives: "true",
   });
   const metadataResponse = await fetch(
@@ -604,6 +608,26 @@ export async function getGoogleDrivePreviewImage(
   }
 
   const file = (await metadataResponse.json()) as GoogleDriveFile;
+
+  const mimeType = file.mimeType || "";
+
+  if (transparentTypes.includes(mimeType) && Number(file.size) <= maxTransparentPreviewBytes) {
+    const original = await fetch(
+      `${driveApiBaseUrl}/files/${fileId}?alt=media&supportsAllDrives=true`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    const bytes = original.ok
+      ? await createTransparentPreview(
+          Buffer.from(await original.arrayBuffer()),
+          mimeType,
+          size || 800,
+        )
+      : null;
+
+    if (bytes) {
+      return { bytes, contentType: "image/webp", fileName: file.name || "drive-preview" };
+    }
+  }
 
   if (file.thumbnailLink) {
     // Drive thumbnail links end in =s220; swapping the number returns a bigger image.
@@ -631,7 +655,8 @@ export async function getGoogleDrivePreviewImage(
     }
   }
 
-  if (file.mimeType?.startsWith("image/")) {
+  // Never pass an SVG through as is: opened on its own, its code could run on our site.
+  if (mimeType.startsWith("image/") && mimeType !== "image/svg+xml") {
     const mediaResponse = await fetch(
       `${driveApiBaseUrl}/files/${fileId}?alt=media&supportsAllDrives=true`,
       {
@@ -644,7 +669,7 @@ export async function getGoogleDrivePreviewImage(
     if (mediaResponse.ok) {
       return {
         bytes: Buffer.from(await mediaResponse.arrayBuffer()),
-        contentType: mediaResponse.headers.get("content-type") || file.mimeType,
+        contentType: mediaResponse.headers.get("content-type") || mimeType,
         fileName: file.name || "drive-image",
       };
     }
