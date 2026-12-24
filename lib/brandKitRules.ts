@@ -12,6 +12,17 @@ export const brandKitLimits = {
   maxUrlLength: 500,
 };
 
+// The "Ask FMC to get it" form.
+export const brandRequestUses = [
+  "Video or edit",
+  "Photos or social media post",
+  "Graphic or thumbnail",
+  "Shirt or merch",
+  "Something else",
+];
+
+export const brandRequestLimits = { name: 80, email: 254, details: 1500 };
+
 export const brandKitRoles = ["Team member", "Mentor", "Alumni", "Other"];
 
 const previewableImageExtensions = ["png", "jpg", "jpeg", "svg", "webp", "gif"];

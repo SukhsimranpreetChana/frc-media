@@ -351,7 +351,7 @@ export default function TeamBranding({ teamNumber }: TeamBrandingProps) {
           ) : null}
 
           {/* Keyed so a new team starts with an empty form. */}
-          <BrandRequestForm key={teamNumber} teamNumber={teamNumber} />
+          <BrandRequestForm key={teamNumber} teamName={branding.teamName} teamNumber={teamNumber} />
         </div>
       ) : null}
     </section>

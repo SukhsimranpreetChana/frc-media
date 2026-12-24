@@ -1,20 +1,18 @@
 "use client";
 
 import { type FormEvent, useId, useState } from "react";
-
-const uses = [
-  "Video or edit",
-  "Photos or social media post",
-  "Graphic or thumbnail",
-  "Shirt or merch",
-  "Something else",
-];
+import { brandRequestLimits, brandRequestUses } from "@/lib/brandKitRules";
 
 const inputClass =
   "mt-2 min-h-12 w-full rounded-md border-2 border-[#17001C] bg-[#F4E7E7] px-4 text-base text-[#17001C] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#7137E3]";
 
-/** Lets someone ask FMC to get a team's branding. Goes to the FMC inbox through the contact form's route. */
-export default function BrandRequestForm({ teamNumber }: { teamNumber: string }) {
+type BrandRequestFormProps = {
+  teamNumber: string;
+  teamName?: string;
+};
+
+/** Lets someone ask FMC to get a team's branding. FMC gets an email with a draft ready to send the team. */
+export default function BrandRequestForm({ teamNumber, teamName }: BrandRequestFormProps) {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -34,21 +32,16 @@ export default function BrandRequestForm({ teamNumber }: { teamNumber: string })
     setError("");
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch("/api/branding/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          teamNumber,
+          teamName,
           name: read("name"),
           email: read("email"),
-          subject: `Branding request: FRC ${teamNumber}`,
-          message: [
-            `Team: FRC ${teamNumber}`,
-            `Wants it for: ${read("use")}`,
-            `Details: ${read("details")}`,
-            "",
-            "Contact the team, then reply to this email with what they say.",
-            `Kit form to send the team: https://www.firstmediacommunity.org/upload?type=branding&team=${teamNumber}`,
-          ].join("\n"),
+          use: read("use"),
+          details: read("details"),
         }),
       });
       const data = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -105,17 +98,17 @@ export default function BrandRequestForm({ teamNumber }: { teamNumber: string })
       >
         <div>
           <label className="text-sm font-bold text-[#17001C]" htmlFor={`${id}-name`}>Your name or handle</label>
-          <input autoComplete="nickname" className={inputClass} id={`${id}-name`} maxLength={120} name="name" required type="text" />
+          <input autoComplete="nickname" className={inputClass} id={`${id}-name`} maxLength={brandRequestLimits.name} name="name" required type="text" />
         </div>
         <div>
           <label className="text-sm font-bold text-[#17001C]" htmlFor={`${id}-email`}>Your email</label>
-          <input autoComplete="email" className={inputClass} id={`${id}-email`} maxLength={254} name="email" required type="email" />
+          <input autoComplete="email" className={inputClass} id={`${id}-email`} maxLength={brandRequestLimits.email} name="email" required type="email" />
         </div>
         <div className="sm:col-span-2">
           <label className="text-sm font-bold text-[#17001C]" htmlFor={`${id}-use`}>What&apos;s it for?</label>
           <select className={inputClass} defaultValue="" id={`${id}-use`} name="use" required>
             <option disabled value="">Choose one</option>
-            {uses.map((use) => (
+            {brandRequestUses.map((use) => (
               <option key={use}>{use}</option>
             ))}
           </select>
@@ -126,13 +119,13 @@ export default function BrandRequestForm({ teamNumber }: { teamNumber: string })
             aria-describedby={`${id}-help`}
             className={`${inputClass} min-h-28 resize-y py-3`}
             id={`${id}-details`}
-            maxLength={1500}
+            maxLength={brandRequestLimits.details}
             name="details"
             required
           />
           <p className="mt-2 text-sm text-[#17001C]/80" id={`${id}-help`}>
             What you need, like a logo or fonts, what you&apos;re making, and when you need it by. We&apos;ll share this
-            with the team.
+            and your name with the team, but not your email.
           </p>
         </div>
         <div className="sm:col-span-2">

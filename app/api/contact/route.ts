@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSameOrigin } from "@/lib/adminAuth";
+import { escapeHtml, isValidEmail, sendToFmcInbox } from "@/lib/fmcInbox";
 import { checkRateLimit } from "@/lib/rateLimit";
 
 type ContactPayload = {
@@ -9,27 +10,10 @@ type ContactPayload = {
   message?: string;
 };
 
-const contactInbox = "firstmediacommunity@gmail.com";
-const resendApiKey = process.env.RESEND_API_KEY;
-const resendFromEmail =
-  process.env.RESEND_FROM_EMAIL || "FIRST Media Community <onboarding@resend.dev>";
 const maxNameLength = 120;
 const maxEmailLength = 254;
 const maxSubjectLength = 160;
 const maxMessageLength = 5000;
-
-function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
 
 export async function POST(request: Request) {
   const forbidden = requireSameOrigin(request);
@@ -96,28 +80,10 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!resendApiKey) {
-    return NextResponse.json(
-      {
-        error:
-          "Email is not configured yet. Add RESEND_API_KEY to .env.local.",
-      },
-      { status: 503 },
-    );
-  }
-
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendApiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: resendFromEmail,
-      to: [contactInbox],
-      reply_to: email,
-      subject: `FMC Contact: ${subject}`,
-      html: `
+  const result = await sendToFmcInbox({
+    replyTo: email,
+    subject: `FMC Contact: ${subject}`,
+    html: `
         <h1>New FIRST Media Community contact form message</h1>
         <p><strong>Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>Email:</strong> ${escapeHtml(email)}</p>
@@ -125,22 +91,18 @@ export async function POST(request: Request) {
         <p><strong>Message:</strong></p>
         <p>${escapeHtml(message).replaceAll("\n", "<br />")}</p>
       `,
-      text: [
+    text: [
         "New FIRST Media Community contact form message",
         `Name: ${name}`,
         `Email: ${email}`,
         `Subject: ${subject}`,
         "",
         message,
-      ].join("\n"),
-    }),
+    ].join("\n"),
   });
 
-  if (!response.ok) {
-    return NextResponse.json(
-      { error: "Email could not be sent. Please try again later." },
-      { status: 502 },
-    );
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
   return NextResponse.json({ ok: true });
