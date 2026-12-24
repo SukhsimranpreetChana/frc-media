@@ -1,6 +1,6 @@
 import { hasAdminSession } from "@/lib/adminAuth";
 import { getGoogleDriveFileIdFromUrl } from "@/lib/googleDrive";
-import { getMediaClips } from "@/lib/supabase";
+import { getApprovedBrandKitFileIds, getMediaClips } from "@/lib/supabase";
 
 // A page of media asks for many previews at once; without this, each one
 // would reload every approved upload just to check its own file id.
@@ -12,19 +12,25 @@ async function getApprovedFileIds() {
     return approvedFileIdsCache.ids;
   }
 
-  const approvedClips = await getMediaClips({ approved: true });
-  const ids = new Set(
-    approvedClips
+  const [approvedClips, brandKitFileIds] = await Promise.all([
+    getMediaClips({ approved: true }),
+    // Brand kits may not exist yet on older databases; clips still work.
+    getApprovedBrandKitFileIds().catch(() => [] as string[]),
+  ]);
+  const ids = new Set([
+    ...approvedClips
       .map((clip) => getGoogleDriveFileIdFromUrl(clip.videoUrl))
       .filter((id): id is string => Boolean(id)),
-  );
+    ...brandKitFileIds,
+  ]);
 
   approvedFileIdsCache = { ids, expiresAt: Date.now() + approvedFileIdsTtlMs };
 
   return ids;
 }
 
-// Public visitors may only read Drive files that belong to approved uploads.
+// Public visitors may only read Drive files that belong to approved uploads
+// or approved brand kits.
 export async function canViewDriveFile(fileId: string) {
   if (await hasAdminSession()) {
     return true;

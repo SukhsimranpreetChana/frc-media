@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type {
+  BrandKit,
+  BrandKitRecord,
   Commission,
   CommissionRecord,
   CommissionRequest,
@@ -537,4 +539,148 @@ export async function updateFooterHandleForAdmin(
   }
 
   return mapFooterHandleRecord(data);
+}
+
+function mapBrandKitRecord(record: BrandKitRecord): BrandKit {
+  return {
+    id: record.id,
+    teamNumber: record.team_number,
+    approved: record.approved,
+    submittedBy: record.submitted_by,
+    submitterRole: record.submitter_role ?? undefined,
+    colors: Array.isArray(record.colors) ? record.colors : [],
+    fonts: Array.isArray(record.fonts) ? record.fonts : [],
+    files: Array.isArray(record.files) ? record.files : [],
+    guidelinesUrl: record.guidelines_url ?? undefined,
+    notes: record.notes ?? undefined,
+    driveFolderUrl: record.drive_folder_url ?? undefined,
+    createdAt: record.created_at,
+  };
+}
+
+// Newest approved kit for one team, read with the public key (RLS only
+// returns approved rows).
+export async function getApprovedBrandKit(teamNumber: string) {
+  const params = new URLSearchParams({
+    select: "*",
+    team_number: `eq.${teamNumber}`,
+    approved: "eq.true",
+    order: "created_at.desc",
+    limit: "1",
+  });
+  const response = await fetch(
+    `${getSupabaseRestUrl("team_brand_kits")}?${params.toString()}`,
+    {
+      cache: "no-store",
+      headers: getSupabaseHeaders(),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load brand kit from Supabase.");
+  }
+
+  const records = (await response.json()) as BrandKitRecord[];
+  return records[0] ? mapBrandKitRecord(records[0]) : null;
+}
+
+export async function getApprovedBrandKitFileIds() {
+  const params = new URLSearchParams({
+    select: "files",
+    approved: "eq.true",
+  });
+  const response = await fetch(
+    `${getSupabaseRestUrl("team_brand_kits")}?${params.toString()}`,
+    {
+      cache: "no-store",
+      headers: getSupabaseHeaders(),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load brand kit files from Supabase.");
+  }
+
+  const records = (await response.json()) as Pick<BrandKitRecord, "files">[];
+  return records.flatMap((record) =>
+    (record.files || []).map((file) => file.fileId),
+  );
+}
+
+export async function createBrandKit(
+  kit: Omit<BrandKit, "id" | "createdAt" | "approved">,
+) {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .insert({
+      team_number: kit.teamNumber,
+      approved: false,
+      submitted_by: kit.submittedBy,
+      submitter_role: kit.submitterRole || null,
+      colors: kit.colors,
+      fonts: kit.fonts,
+      files: kit.files,
+      guidelines_url: kit.guidelinesUrl || null,
+      notes: kit.notes || null,
+      drive_folder_url: kit.driveFolderUrl || null,
+    })
+    .select()
+    .single<BrandKitRecord>();
+
+  if (error || !data) {
+    throw new Error(`Unable to save brand kit: ${error?.message || "no record returned"}`);
+  }
+
+  return mapBrandKitRecord(data);
+}
+
+export async function getBrandKitsForAdmin(approved: boolean) {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .select("*")
+    .eq("approved", approved)
+    .order("created_at", { ascending: false })
+    .returns<BrandKitRecord[]>();
+
+  if (error) {
+    throw new Error("Unable to load brand kits.");
+  }
+
+  return (data || []).map(mapBrandKitRecord);
+}
+
+export async function getBrandKitForAdmin(id: string) {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle<BrandKitRecord>();
+
+  if (error) {
+    throw new Error("Unable to load brand kit.");
+  }
+
+  return data ? mapBrandKitRecord(data) : null;
+}
+
+export async function updateBrandKitApprovalForAdmin(id: string, approved: boolean) {
+  const { error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .update({ approved })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`Unable to update brand kit: ${error.message}`);
+  }
+}
+
+export async function deleteBrandKitForAdmin(id: string) {
+  const { error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    throw new Error("Unable to remove brand kit.");
+  }
 }

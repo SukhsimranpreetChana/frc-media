@@ -7,6 +7,7 @@ import MediaCollageCard, {
   getCollageCoverClip,
   type MediaCollage,
 } from "@/components/MediaCollageCard";
+import TeamBranding from "@/components/TeamBranding";
 import TeamCard from "@/components/TeamCard";
 import RecentUploadsCarousel from "@/components/RecentUploadsCarousel";
 import { getMediaCollages } from "@/lib/mediaCollages";
@@ -729,6 +730,8 @@ export default function TeamsFilter({
           </div>
         </section>
       ) : null}
+
+      {isTeamNumberSearch ? <TeamBranding teamNumber={normalizedQuery} /> : null}
 
       {!isMediaSearch ? (
         <div className="mt-8">

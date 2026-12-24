@@ -153,3 +153,37 @@ create policy "Public can read footer handles"
 -- Media uploads and admin moderation are performed by server-only routes using
 -- SUPABASE_SERVICE_ROLE_KEY, which bypasses RLS. Do not expose the service-role
 -- key to client-side code or NEXT_PUBLIC_ variables.
+
+-- Team brand kits: logos, colors, fonts, and guidelines submitted from the
+-- Upload page. Files live in Google Drive under "Brand Kits/Team <number>".
+create table if not exists public.team_brand_kits (
+  id uuid primary key default gen_random_uuid(),
+  team_number text not null,
+  approved boolean not null default false,
+  submitted_by text not null,
+  submitter_role text,
+  colors jsonb not null default '[]'::jsonb,
+  fonts jsonb not null default '[]'::jsonb,
+  files jsonb not null default '[]'::jsonb,
+  guidelines_url text,
+  notes text,
+  drive_folder_url text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists team_brand_kits_team_number_idx
+  on public.team_brand_kits (team_number);
+
+create index if not exists team_brand_kits_approved_idx
+  on public.team_brand_kits (approved);
+
+alter table public.team_brand_kits enable row level security;
+
+drop policy if exists "Public can read approved brand kits" on public.team_brand_kits;
+create policy "Public can read approved brand kits"
+  on public.team_brand_kits
+  for select
+  using (approved = true);
+
+-- Brand kit submissions and moderation also go through server-only routes
+-- using the service-role key.

@@ -110,3 +110,113 @@ export type FooterHandleRecord = {
   profile_image_url: string | null;
   created_at: string;
 };
+
+export type BrandColor = {
+  name?: string;
+  hex: string;
+};
+
+export type BrandFont = {
+  name: string;
+  usage?: string;
+  url?: string;
+};
+
+export type BrandKitFileKind = "logo" | "font" | "guide" | "other";
+
+export type BrandKitFile = {
+  fileId: string;
+  name: string;
+  kind: BrandKitFileKind;
+};
+
+export type BrandKit = {
+  id: string;
+  teamNumber: string;
+  approved: boolean;
+  submittedBy: string;
+  submitterRole?: string;
+  colors: BrandColor[];
+  fonts: BrandFont[];
+  files: BrandKitFile[];
+  guidelinesUrl?: string;
+  notes?: string;
+  driveFolderUrl?: string;
+  createdAt?: string;
+};
+
+export type BrandKitRecord = {
+  id: string;
+  team_number: string;
+  approved: boolean;
+  submitted_by: string;
+  submitter_role: string | null;
+  colors: BrandColor[] | null;
+  fonts: BrandFont[] | null;
+  files: BrandKitFile[] | null;
+  guidelines_url: string | null;
+  notes: string | null;
+  drive_folder_url: string | null;
+  created_at: string;
+};
+
+// Where a piece of branding came from. "team" means a team-submitted kit an
+// admin approved; everything else was found automatically.
+export type BrandSource =
+  | "team"
+  | "website"
+  | "frc-colors"
+  | "tba"
+  | "frc-logos"
+  | "github"
+  | "youtube";
+
+export type BrandLogo = {
+  url: string;
+  previewUrl: string;
+  label: string;
+  source: BrandSource;
+  downloadUrl?: string;
+};
+
+export type BrandSwatch = {
+  hex: string;
+  label: string;
+  source: BrandSource;
+};
+
+export type BrandFontInfo = {
+  name: string;
+  source: BrandSource;
+  usage?: string;
+  url?: string;
+};
+
+export type BrandLink = {
+  label: string;
+  url: string;
+};
+
+export type BrandDownload = {
+  name: string;
+  kind: BrandKitFileKind;
+  url: string;
+};
+
+export type TeamBranding = {
+  teamNumber: string;
+  teamName?: string;
+  website?: string;
+  websiteStatus: "ok" | "none" | "failed";
+  links: BrandLink[];
+  logos: BrandLogo[];
+  colors: BrandSwatch[];
+  fonts: BrandFontInfo[];
+  downloads: BrandDownload[];
+  guidelinesUrl?: string;
+  notes?: string;
+  verifiedKit?: {
+    submittedBy: string;
+    createdAt?: string;
+  };
+};

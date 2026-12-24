@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import BrandKitAdmin from "@/components/BrandKitAdmin";
 import ClipAdmin from "@/components/ClipAdmin";
 import CommissionsAdmin from "@/components/CommissionsAdmin";
 import FooterHandlesAdmin from "@/components/FooterHandlesAdmin";
@@ -95,6 +96,7 @@ export default function AdminGate() {
           </button>
         </div>
         <ClipAdmin />
+        <BrandKitAdmin />
         <CommissionsAdmin />
         <FooterHandlesAdmin />
       </>
