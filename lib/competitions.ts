@@ -175,7 +175,8 @@ export const competitions: Competition[] = [
         title: "Your entry",
         items: [
           "Design a 2027 shirt for your team. Show the front, plus the back and sleeves if you use them.",
-          "The FMC and FRCtees logos must both be visible somewhere in your entry, either on the shirt or on the mockup.",
+          "Already made your 2027 shirt? You can enter it. It doesn't have to be new.",
+          "The FMC and FRCtees logos must both be visible in your entry, even if your shirt is already made. Put them on the shirt or add them to the mockup.",
           "It has to be your own design. Only use art and fonts you made or have permission to use.",
           "No AI-generated art. AI-made entries don't count.",
           "Design tools that use AI to help, like background removal and object selection, are fine. So is generative fill for small areas, as long as the design itself is yours.",
