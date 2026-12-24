@@ -1328,6 +1328,29 @@ input:focus-visible + div .fmc-file-picker {
   box-shadow: 4px 4px 0 #7137e3;
 }
 
+.brand-item-remove {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #17001c;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #17001c;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.brand-item-remove:hover:not(:disabled) {
+  background-color: #f85259;
+}
+
+.brand-item-remove:disabled {
+  opacity: 0.5;
+}
+
 .brand-swatch {
   display: flex;
   height: 5.5rem;

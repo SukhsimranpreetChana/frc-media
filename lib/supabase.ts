@@ -674,6 +674,20 @@ export async function updateBrandKitApprovalForAdmin(id: string, approved: boole
   }
 }
 
+export async function updateBrandKitItemsForAdmin(
+  id: string,
+  items: Partial<Pick<BrandKit, "files" | "colors" | "fonts">>,
+) {
+  const { error } = await getSupabaseAdminClient()
+    .from("team_brand_kits")
+    .update(items)
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`Unable to update brand kit: ${error.message}`);
+  }
+}
+
 export async function deleteBrandKitForAdmin(id: string) {
   const { error } = await getSupabaseAdminClient()
     .from("team_brand_kits")

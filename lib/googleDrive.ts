@@ -749,6 +749,26 @@ export async function getGoogleDriveFileInfo(
   };
 }
 
+// Moves one file to the Drive trash, so a mistaken removal can be undone there.
+export async function trashGoogleDriveFile(fileId: string) {
+  const accessToken = await getGoogleAccessToken();
+  const response = await fetch(
+    `${driveApiBaseUrl}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ trashed: true }),
+    },
+  );
+
+  if (!response.ok && response.status !== 404) {
+    throw new Error("Unable to move the Google Drive file to the trash.");
+  }
+}
+
 export async function deleteGoogleDriveFileOrFolder(fileOrFolderUrl: string) {
   const fileId =
     getGoogleDriveFolderIdFromUrl(fileOrFolderUrl) ||

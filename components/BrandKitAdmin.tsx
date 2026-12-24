@@ -9,6 +9,29 @@ function formatDate(value?: string) {
   return value ? new Date(value).toLocaleDateString() : "";
 }
 
+function RemoveItemButton({
+  disabled,
+  label,
+  onClick,
+}: {
+  disabled: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-label={`Remove ${label}`}
+      className="brand-item-remove"
+      disabled={disabled}
+      onClick={onClick}
+      title={`Remove ${label}`}
+      type="button"
+    >
+      <span aria-hidden="true">×</span>
+    </button>
+  );
+}
+
 export default function BrandKitAdmin() {
   const [view, setView] = useState<"pending" | "approved">("pending");
   const [kits, setKits] = useState<BrandKit[]>([]);
@@ -94,6 +117,45 @@ export default function BrandKitAdmin() {
     }
   }
 
+  async function removeItem(
+    kit: BrandKit,
+    type: "file" | "color" | "font",
+    key: string,
+    label: string,
+  ) {
+    if (!window.confirm(`Remove ${label} from FRC ${kit.teamNumber}'s brand kit?`)) {
+      return;
+    }
+
+    setActiveId(kit.id);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/admin/brand-kits", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: kit.id, remove: { type, key } }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        kit?: BrandKit;
+        warning?: string;
+        error?: string;
+      } | null;
+      const updatedKit = data?.kit;
+
+      if (!response.ok || !updatedKit) {
+        throw new Error(data?.error || "Could not update brand kit.");
+      }
+
+      setKits((current) => current.map((item) => (item.id === kit.id ? updatedKit : item)));
+      setMessage(data.warning || `Removed ${label} from FRC ${kit.teamNumber}'s brand kit.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not update brand kit.");
+    } finally {
+      setActiveId("");
+    }
+  }
+
   return (
     <section className="mt-10">
       <div className="section-heading mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -120,7 +182,9 @@ export default function BrandKitAdmin() {
         </div>
       </div>
 
-      {message ? <p className="mb-4 text-sm text-[#17001C]/80">{message}</p> : null}
+      <p aria-live="polite" className={message ? "mb-4 text-sm text-[#17001C]/80" : "sr-only"}>
+        {message}
+      </p>
 
       {isLoading ? (
         <div className="rounded-lg border-2 border-dashed border-[#72007E] bg-[#F4E7E7] p-6 text-sm text-[#17001C]/80">
@@ -163,21 +227,29 @@ export default function BrandKitAdmin() {
                   {kit.files
                     .filter((file) => file.kind === "logo")
                     .map((file) => (
-                      <a
-                        className="brand-logo-stage"
-                        href={`https://drive.google.com/file/d/${file.fileId}/view`}
-                        key={file.fileId}
-                        rel="noreferrer"
-                        target="_blank"
-                        title={file.name}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          alt={file.name}
-                          className="h-full w-full object-contain"
-                          src={`/api/media/thumbnail?fileId=${encodeURIComponent(file.fileId)}&size=400&v=2`}
-                        />
-                      </a>
+                      <div className="relative" key={file.fileId}>
+                        <a
+                          className="brand-logo-stage"
+                          href={`https://drive.google.com/file/d/${file.fileId}/view`}
+                          rel="noreferrer"
+                          target="_blank"
+                          title={file.name}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            alt={file.name}
+                            className="h-full w-full object-contain"
+                            src={`/api/media/thumbnail?fileId=${encodeURIComponent(file.fileId)}&size=400&v=2`}
+                          />
+                        </a>
+                        <span className="absolute -right-2 -top-2">
+                          <RemoveItemButton
+                            disabled={activeId === kit.id}
+                            label={file.name}
+                            onClick={() => void removeItem(kit, "file", file.fileId, file.name)}
+                          />
+                        </span>
+                      </div>
                     ))}
                 </div>
               ) : null}
@@ -192,15 +264,30 @@ export default function BrandKitAdmin() {
                       />
                       {color.hex}
                       {color.name ? ` · ${color.name}` : ""}
+                      <RemoveItemButton
+                        disabled={activeId === kit.id}
+                        label={color.name || color.hex}
+                        onClick={() => void removeItem(kit, "color", color.hex, color.name || color.hex)}
+                      />
                     </span>
                   ))}
                 </div>
               ) : null}
 
               {kit.fonts.length > 0 ? (
-                <p className="text-sm text-[#17001C]/80">
-                  Fonts: {kit.fonts.map((font) => (font.usage ? `${font.name} (${font.usage})` : font.name)).join(", ")}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-[#17001C]/80">
+                  <span>Fonts:</span>
+                  {kit.fonts.map((font, index) => (
+                    <span className="flex items-center gap-2" key={`${font.name}-${index}`}>
+                      {font.usage ? `${font.name} (${font.usage})` : font.name}
+                      <RemoveItemButton
+                        disabled={activeId === kit.id}
+                        label={font.name}
+                        onClick={() => void removeItem(kit, "font", font.name, font.name)}
+                      />
+                    </span>
+                  ))}
+                </div>
               ) : null}
 
               {kit.files.some((file) => file.kind !== "logo") ? (
@@ -208,7 +295,7 @@ export default function BrandKitAdmin() {
                   {kit.files
                     .filter((file) => file.kind !== "logo")
                     .map((file) => (
-                      <li key={file.fileId}>
+                      <li className="flex items-center gap-2" key={file.fileId}>
                         <span className="text-xs text-[#17001C]/60">{fileKindLabels[file.kind]}: </span>
                         <a
                           className="overflow-wrap-anywhere text-[#7137E3] underline decoration-[#F85259] decoration-2 underline-offset-4"
@@ -218,6 +305,11 @@ export default function BrandKitAdmin() {
                         >
                           {file.name}
                         </a>
+                        <RemoveItemButton
+                          disabled={activeId === kit.id}
+                          label={file.name}
+                          onClick={() => void removeItem(kit, "file", file.fileId, file.name)}
+                        />
                       </li>
                     ))}
                 </ul>
@@ -264,7 +356,7 @@ export default function BrandKitAdmin() {
                   onClick={() => void updateKit(kit, "remove")}
                   type="button"
                 >
-                  Remove
+                  Remove kit
                 </button>
                 {kit.driveFolderUrl ? (
                   <a
