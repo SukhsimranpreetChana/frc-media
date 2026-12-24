@@ -110,3 +110,44 @@ export type FooterHandleRecord = {
   profile_image_url: string | null;
   created_at: string;
 };
+
+export type CompetitionEntryFile = {
+  id: string;
+  name: string;
+};
+
+export type CompetitionEntry = {
+  id: string;
+  competitionNumber: number;
+  teamNumber?: string;
+  handle: string;
+  contact?: string;
+  submissionLink?: string;
+  files: CompetitionEntryFile[];
+  fileUrl: string;
+  thumbnailUrl: string;
+  driveFolderUrl?: string;
+  creativityScore?: number;
+  effortScore?: number;
+  executionScore?: number;
+  reviewed: boolean;
+  createdAt: string;
+};
+
+export type CompetitionEntryRecord = {
+  id: string;
+  competition_number: number;
+  team_number: string | null;
+  handle: string;
+  contact: string | null;
+  submission_link: string | null;
+  files: CompetitionEntryFile[] | null;
+  file_url: string;
+  thumbnail_url: string;
+  drive_folder_url: string | null;
+  creativity_score: number | null;
+  effort_score: number | null;
+  execution_score: number | null;
+  reviewed: boolean | null;
+  created_at: string;
+};

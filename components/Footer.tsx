@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FrcteesLogo } from "@/components/BrandLogos";
 import type { FooterHandle } from "@/types";
 
 const legalLinks = [
@@ -87,23 +87,18 @@ export default function Footer() {
     <footer className="relative mt-auto border-t border-[#72007E]/30 bg-[#17001C] text-white">
       <div className="page-container flex flex-col gap-2 py-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-primary text-xl uppercase text-[#F4E7E7]">
+          <div className="footer-sponsor">
+            <span className="font-primary text-xl uppercase leading-none text-[#F4E7E7]">
               SPONSORED BY
             </span>
             <a
               aria-label="Visit FRCtees"
+              className="flex"
               href="https://frctees.com/"
               rel="noopener noreferrer"
               target="_blank"
             >
-              <Image
-                alt="FRCtees logo"
-                className="h-auto w-24 object-contain sm:w-32"
-                height={86}
-                src="/frctees-logo.png"
-                width={260}
-              />
+              <FrcteesLogo alt="" />
             </a>
           </div>
 

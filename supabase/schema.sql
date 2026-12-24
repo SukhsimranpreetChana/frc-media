@@ -153,3 +153,40 @@ create policy "Public can read footer handles"
 -- Media uploads and admin moderation are performed by server-only routes using
 -- SUPABASE_SERVICE_ROLE_KEY, which bypasses RLS. Do not expose the service-role
 -- key to client-side code or NEXT_PUBLIC_ variables.
+
+-- Competition entries. The 2026 edit contest may already have made this table,
+-- so this also adds the newer columns and keeps any rows that are there.
+create table if not exists public.competition_submissions (
+  id uuid primary key default gen_random_uuid(),
+  competition_number integer not null,
+  handle text not null,
+  submission_link text,
+  file_url text not null,
+  thumbnail_url text not null,
+  drive_folder_url text,
+  creativity_score integer check (creativity_score between 1 and 10),
+  effort_score integer check (effort_score between 1 and 10),
+  execution_score integer check (execution_score between 1 and 10),
+  reviewed boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.competition_submissions
+  add column if not exists team_number text,
+  add column if not exists contact text,
+  add column if not exists files jsonb not null default '[]'::jsonb;
+
+-- Shirt designs don't need a public link.
+alter table public.competition_submissions
+  alter column submission_link drop not null;
+
+-- Teams can submit again before the deadline, and the newest entry counts.
+drop index if exists public.competition_submissions_one_per_handle_idx;
+
+create index if not exists competition_submissions_competition_number_idx
+  on public.competition_submissions (competition_number);
+
+-- Entries include contact info, so only the site's server can touch this table.
+alter table public.competition_submissions enable row level security;
+revoke all on public.competition_submissions from anon, authenticated;
+grant select, insert, update, delete on public.competition_submissions to service_role;

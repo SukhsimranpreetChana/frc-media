@@ -4,6 +4,8 @@ import type {
   CommissionRecord,
   CommissionRequest,
   CommissionRequestRecord,
+  CompetitionEntry,
+  CompetitionEntryRecord,
   FooterHandle,
   FooterHandleRecord,
   MediaClip,
@@ -537,4 +539,103 @@ export async function updateFooterHandleForAdmin(
   }
 
   return mapFooterHandleRecord(data);
+}
+
+function mapCompetitionEntryRecord(record: CompetitionEntryRecord): CompetitionEntry {
+  return {
+    id: record.id,
+    competitionNumber: record.competition_number,
+    teamNumber: record.team_number ?? undefined,
+    handle: record.handle,
+    contact: record.contact ?? undefined,
+    submissionLink: record.submission_link ?? undefined,
+    files: record.files ?? [],
+    fileUrl: record.file_url,
+    thumbnailUrl: record.thumbnail_url,
+    driveFolderUrl: record.drive_folder_url ?? undefined,
+    creativityScore: record.creativity_score ?? undefined,
+    effortScore: record.effort_score ?? undefined,
+    executionScore: record.execution_score ?? undefined,
+    reviewed: record.reviewed ?? false,
+    createdAt: record.created_at,
+  };
+}
+
+export async function createCompetitionEntry(
+  entry: Pick<
+    CompetitionEntry,
+    | "competitionNumber"
+    | "teamNumber"
+    | "handle"
+    | "contact"
+    | "submissionLink"
+    | "files"
+    | "fileUrl"
+    | "thumbnailUrl"
+    | "driveFolderUrl"
+  >,
+) {
+  const { error } = await getSupabaseAdminClient().from("competition_submissions").insert({
+    competition_number: entry.competitionNumber,
+    team_number: entry.teamNumber,
+    handle: entry.handle,
+    contact: entry.contact,
+    submission_link: entry.submissionLink ?? null,
+    files: entry.files,
+    file_url: entry.fileUrl,
+    thumbnail_url: entry.thumbnailUrl,
+    drive_folder_url: entry.driveFolderUrl,
+  });
+
+  if (error) {
+    throw new Error(`Unable to save competition entry: ${error.message}`);
+  }
+}
+
+export async function getCompetitionEntriesForAdmin() {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("competition_submissions")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .returns<CompetitionEntryRecord[]>();
+
+  if (error) {
+    throw new Error(`Unable to load competition entries: ${error.message}`);
+  }
+
+  return (data || []).map(mapCompetitionEntryRecord);
+}
+
+export async function updateCompetitionEntryScoresForAdmin(
+  id: string,
+  scores: { creativityScore: number; effortScore: number; executionScore: number },
+) {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("competition_submissions")
+    .update({
+      creativity_score: scores.creativityScore,
+      effort_score: scores.effortScore,
+      execution_score: scores.executionScore,
+      reviewed: true,
+    })
+    .eq("id", id)
+    .select()
+    .single<CompetitionEntryRecord>();
+
+  if (error) {
+    throw new Error(`Unable to save competition scores: ${error.message}`);
+  }
+
+  return mapCompetitionEntryRecord(data);
+}
+
+export async function deleteCompetitionEntryForAdmin(id: string) {
+  const { error } = await getSupabaseAdminClient()
+    .from("competition_submissions")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(`Unable to remove competition entry: ${error.message}`);
+  }
 }

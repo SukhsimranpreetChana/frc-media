@@ -1022,6 +1022,23 @@ input:focus-visible + div .fmc-file-picker {
   transform: translateY(0) scaleX(1);
 }
 
+/* Six tabs only just fit on small laptops, so they tighten up there. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .nav-tab {
+    padding-inline: 0.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* The site name wraps to two lines before the tabs get squeezed. */
+@media (min-width: 1280px) {
+  .nav-menu-panel,
+  .nav-menu-panel > div,
+  .nav-tab {
+    flex-shrink: 0;
+  }
+}
+
 .nav-tab:focus-visible {
   outline: 2px solid #a335e6;
   outline-offset: 3px;
@@ -1283,5 +1300,481 @@ input:focus-visible + div .fmc-file-picker {
   .scrap-card--taped::before {
     width: 56px;
     height: 18px;
+  }
+}
+
+/* Competitions: the 2026 edit contest's look, on the current card and dot styles. */
+.competition-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+  overflow: hidden;
+  border: 2px solid rgba(248, 82, 89, 0.72);
+  border-radius: 12px;
+  background-color: #17001c;
+  background-image: radial-gradient(
+    circle at center,
+    rgba(248, 82, 89, 0.3) 1px,
+    transparent 1.6px
+  );
+  background-size: 18px 18px;
+  box-shadow: 6px 6px 0 #7137e3;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.competition-hero > * {
+  position: relative;
+}
+
+.competition-hero > .competition-hero-glow {
+  position: absolute;
+  display: none;
+  top: -7rem;
+  right: -5rem;
+  width: 22rem;
+  height: 22rem;
+  rotate: 10deg;
+  border: 2px solid rgba(248, 82, 89, 0.46);
+  border-radius: 12px;
+  background: rgba(113, 55, 227, 0.34);
+}
+
+.competition-hero .fmc-button {
+  border-color: #f85259;
+  box-shadow: 4px 4px 0 #7137e3;
+}
+
+.competition-hero-button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  font-size: 0.875rem;
+}
+
+.competition-prize-badge {
+  display: flex;
+  width: min(100%, 18rem);
+  min-height: 11rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  rotate: 2deg;
+  border: 2px solid #f85259;
+  border-radius: 12px;
+  background: #f4e7e7;
+  box-shadow: 6px 6px 0 #a335e6;
+  padding: 1.25rem;
+  color: #17001c;
+  font-family: var(--font-dela-gothic-one);
+  text-align: center;
+}
+
+.competition-prize-badge span {
+  font-size: clamp(2.75rem, 4.5vw, 3.75rem);
+  line-height: 1;
+}
+
+.competition-prize-badge small {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.competition-status {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid #17001c;
+  border-radius: 8px;
+  padding: 0.2rem 0.7rem;
+  background: #f4e7e7;
+  color: #17001c;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Its dark border disappears on the dark hero, which made it look indented. */
+.competition-hero .competition-status {
+  border-color: transparent;
+}
+
+.competition-status--open {
+  background: #ffd957;
+}
+
+.competition-back-link,
+.competition-inline-link,
+.competition-logo-links a {
+  color: #72007e;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #f85259;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.competition-back-link {
+  display: inline-block;
+  padding: 0.4rem 0;
+}
+
+:root[data-theme="dark"] :is(.competition-back-link, .competition-inline-link, .competition-logo-links a) {
+  color: #ffd957;
+}
+
+.competition-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.75rem;
+}
+
+.competition-card {
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.competition-card:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0 #a335e6;
+}
+
+/* Stretches the title's link over the whole card. */
+.competition-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.competition-card-link:focus-visible {
+  outline: none;
+}
+
+.competition-card-link:focus-visible::after {
+  outline: 3px solid #a335e6;
+  outline-offset: 4px;
+}
+
+.competition-card-prizes {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 2px dashed rgba(23, 0, 28, 0.25);
+  padding-top: 1rem;
+}
+
+.competition-card-prizes > div:first-child dd {
+  color: #d92b35;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+:root[data-theme="dark"] .competition-card-prizes {
+  border-color: rgba(248, 82, 89, 0.5);
+}
+
+:root[data-theme="dark"] .competition-card-prizes > div:first-child dd {
+  color: #ff8a8f;
+}
+
+.competition-deadline {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.competition-countdown-cell {
+  border: 2px solid rgba(248, 82, 89, 0.7);
+  border-radius: 10px;
+  background: #17001c;
+  box-shadow: 4px 4px 0 #72007e;
+  padding: 0.75rem 0.25rem;
+  color: #ffffff;
+  text-align: center;
+}
+
+.competition-prize-card {
+  background:
+    linear-gradient(135deg, rgba(248, 82, 89, 0.14), transparent 42%),
+    #ffffff;
+}
+
+:root[data-theme="dark"] .competition-prize-card {
+  background:
+    linear-gradient(135deg, rgba(248, 82, 89, 0.18), transparent 42%),
+    var(--theme-surface);
+}
+
+.competition-prize-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  border: 2px solid rgba(248, 82, 89, 0.55);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0.65rem 0.9rem 0.65rem 0.65rem;
+  color: #17001c;
+}
+
+.competition-prize-rank {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 8px;
+  background: #17001c;
+  color: #ffffff;
+  font-family: var(--font-dela-gothic-one);
+}
+
+.competition-prize-reward {
+  color: #72007e;
+  font-family: var(--font-dela-gothic-one);
+  font-size: 1.5rem;
+}
+
+:root[data-theme="dark"] .competition-prize-row {
+  border-color: #ffd957;
+  background: rgba(255, 242, 168, 0.1);
+  color: #fff7ff;
+}
+
+:root[data-theme="dark"] .competition-prize-rank {
+  background: #f85259;
+  color: #17001c;
+}
+
+:root[data-theme="dark"] .competition-prize-reward {
+  color: #ffd957;
+}
+
+.competition-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.5rem;
+}
+
+.competition-rule-list {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.competition-rule-list li::marker {
+  color: #f85259;
+}
+
+.competition-logo-links {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.competition-input:focus-visible,
+.competition-file-input:focus-visible {
+  outline: 3px solid #7137e3;
+  outline-offset: 2px;
+}
+
+.competition-input:user-invalid {
+  border-color: #c81e2a;
+}
+
+.competition-file-input::file-selector-button {
+  min-height: 2.75rem;
+  margin-right: 0.9rem;
+  border: 2px solid #17001c;
+  border-radius: 8px;
+  background: #17001c;
+  padding: 0 1rem;
+  color: #ffffff;
+  font-family: var(--font-dela-gothic-one);
+  cursor: pointer;
+}
+
+.competition-file-input::file-selector-button:hover {
+  background: #7137e3;
+}
+
+.competition-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.1rem;
+  overflow: clip;
+  border: 2px solid #17001c;
+  border-radius: 8px;
+  background: #f4e7e7;
+}
+
+.competition-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.competition-progress::-webkit-progress-value {
+  background: #f85259;
+}
+
+.competition-progress::-moz-progress-bar {
+  background: #f85259;
+}
+
+.competition-form-error {
+  border-left: 6px solid #f85259;
+  background: #f4e7e7;
+  padding: 0.75rem 1rem;
+  color: #17001c;
+  font-weight: 700;
+}
+
+.competition-star {
+  aspect-ratio: 1;
+  max-height: 2.5rem;
+  width: 100%;
+  border: 2px solid rgba(23, 0, 28, 0.35);
+  border-radius: 6px;
+  color: rgba(23, 0, 28, 0.35);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.competition-star--on {
+  border-color: #17001c;
+  background: #ffd957;
+  color: #17001c;
+}
+
+.competition-star:focus-visible {
+  outline: 3px solid #7137e3;
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .competition-star:not(.competition-star--on) {
+  border-color: rgba(249, 240, 251, 0.4);
+  color: rgba(249, 240, 251, 0.4);
+}
+
+@media (min-width: 900px) {
+  .competition-hero {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  /* Behind the prize badge; on phones it would run through the text. */
+  .competition-hero > .competition-hero-glow {
+    display: block;
+  }
+
+  .competition-deadline {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .competition-card {
+    transition: none;
+  }
+}
+
+/*
+ * Logos. --logo-h is the height of the lettering itself, not of the image file:
+ * the FMC file has extra room on top and to the right for its star, which would
+ * otherwise push the letters off center. Numbers are the letters' position in
+ * the 293.75 x 94.39 artwork.
+ */
+.brand-logo {
+  position: relative;
+  display: block;
+  flex: none;
+  height: var(--logo-h);
+}
+
+.brand-logo img {
+  position: absolute;
+  left: 0;
+  width: auto;
+  max-width: none;
+}
+
+.brand-logo--fmc {
+  width: calc(var(--logo-h) * 3.588);
+}
+
+.brand-logo--fmc img {
+  top: calc(var(--logo-h) * -0.3182);
+  height: calc(var(--logo-h) * 1.3183);
+}
+
+.brand-logo--frctees {
+  width: calc(var(--logo-h) * 5.619);
+}
+
+.brand-logo--frctees img {
+  top: 0;
+  height: 100%;
+}
+
+.brand-lockup {
+  --logo-h: clamp(1.3rem, 5.6vw, 2.4rem);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--logo-h) * 0.74);
+  /* Room for the star above the letters. */
+  padding-top: calc(var(--logo-h) * 0.32);
+}
+
+.brand-lockup-x {
+  flex: none;
+  width: calc(var(--logo-h) * 0.42);
+  height: calc(var(--logo-h) * 0.42);
+  color: #f85259;
+}
+
+/* The gap clears the star, which reaches half a letter height past the C. */
+.nav-brand-link {
+  --logo-h: 1.75rem;
+  gap: calc(var(--logo-h) * 0.85);
+}
+
+/* Dela Gothic One draws its capitals a little below the middle of the line. */
+.nav-brand-name,
+.footer-sponsor > span {
+  transform: translateY(-0.06em);
+}
+
+.footer-sponsor {
+  --logo-h: 1.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+@media (min-width: 1536px) {
+  .nav-brand-link {
+    --logo-h: 2.25rem;
+  }
+}
+
+@media (max-width: 1279px) {
+  .nav-brand-row {
+    align-items: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-brand-link {
+    --logo-h: 1.35rem;
+  }
+}
+
+/* The name stays on two lines, clear of the menu button, on the smallest phones. */
+@media (max-width: 389px) {
+  .nav-brand-name {
+    font-size: 0.9rem;
   }
 }

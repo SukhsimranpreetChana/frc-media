@@ -45,10 +45,10 @@ export default function SplashIntro() {
       <Image
         alt=""
         className="fmc-splash-logo"
-        height={108}
+        height={94}
         priority
-        src="/fmc-logo.png"
-        width={212}
+        src="/fmc-logo.svg"
+        width={294}
       />
     </div>
   );

@@ -38,6 +38,12 @@ export default function PrivacyPage() {
             <strong>Commission requests:</strong> the title, link, and cost
             range you submit.
           </li>
+          <li>
+            <strong>Competition entries:</strong> your files, team number, name
+            or handle, the link to your post, and the email or
+            Discord username you give us. We only use it about your entry or
+            prize.
+          </li>
         </ul>
       </LegalSection>
 
@@ -68,6 +74,7 @@ export default function PrivacyPage() {
           <li>To show the uploader&apos;s name or handle as credit</li>
           <li>To reply to messages sent through the contact form</li>
           <li>To list commission opportunities</li>
+          <li>To judge competition entries and contact winners</li>
           <li>To keep the site secure and prevent spam</li>
         </ul>
       </LegalSection>
@@ -77,7 +84,8 @@ export default function PrivacyPage() {
           Approved uploads are public. That includes the media itself, the team
           number, the year, the title, and the uploader&apos;s name or handle
           (unless the upload is anonymous). Approved commission listings are
-          also public. Anything public may be seen, downloaded, or shared by
+          also public. Competition entries can be shared publicly with credit to
+          the team, but the contact info on an entry is never public. Anything public may be seen, downloaded, or shared by
           anyone, so please think before you upload, especially if it shows
           people&apos;s faces or names.
         </p>
@@ -90,11 +98,15 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>
-            <strong>Supabase</strong> stores upload details, commission
-            listings, and site settings.
+            <strong>Supabase</strong> stores upload details, competition
+            entries, commission listings, and site settings.
           </li>
           <li>
             <strong>Google Drive</strong> stores uploaded media files.
+          </li>
+          <li>
+            <strong>FRCtees</strong> sponsors competitions. It can see entries to
+            help judge them, and gets winners&apos; contact info to give out prizes.
           </li>
           <li>
             <strong>Resend</strong> delivers contact form messages to our email

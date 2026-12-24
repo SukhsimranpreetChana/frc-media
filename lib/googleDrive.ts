@@ -785,6 +785,46 @@ export async function createGoogleDriveUploadFolderForSubmission(input: {
   };
 }
 
+// Entries live apart from clips: <root>/Competitions/<competition>/Team <n> - <handle>.
+export async function createGoogleDriveCompetitionFolder(input: {
+  competitionName: string;
+  teamNumber: string;
+  handle: string;
+}): Promise<GoogleDriveUploadFolder> {
+  const accessToken = await getGoogleAccessToken();
+  const rootFolderId = getRequiredEnv("GOOGLE_DRIVE_ROOT_FOLDER_ID");
+  const competitionsFolderId = await getOrCreateFolder(
+    accessToken,
+    "Competitions",
+    rootFolderId,
+  );
+  const competitionFolderId = await getOrCreateFolder(
+    accessToken,
+    sanitizeFolderName(input.competitionName),
+    competitionsFolderId,
+  );
+  const existingFolders = await listFolders(accessToken, competitionFolderId);
+  const entryFolderName = getNextFolderName(
+    sanitizeFolderName(`Team ${input.teamNumber} - ${input.handle}`),
+    existingFolders
+      .map((folder) => folder.name)
+      .filter((name): name is string => Boolean(name)),
+  );
+  const entryFolderId = await createFolder(
+    accessToken,
+    entryFolderName,
+    competitionFolderId,
+  );
+
+  await trySetAnyoneCanView(accessToken, entryFolderId);
+
+  return {
+    id: entryFolderId,
+    name: entryFolderName,
+    url: `https://drive.google.com/drive/folders/${entryFolderId}`,
+  };
+}
+
 export async function uploadMediaToGoogleDrive(input: {
   file: File;
   teamNumber: string;
@@ -994,6 +1034,8 @@ export async function completeGoogleDriveResumableUpload(input: {
   fileId?: string;
   fileName?: string;
   uploadFolder?: GoogleDriveUploadFolder;
+  // Refuse files that are not directly inside uploadFolder.
+  requireInFolder?: boolean;
 }): Promise<GoogleDriveUploadedMedia> {
   const accessToken = await getGoogleAccessToken();
   let uploadedFile: GoogleDriveFile | undefined;
@@ -1029,6 +1071,13 @@ export async function completeGoogleDriveResumableUpload(input: {
     throw new Error(
       "Google Drive accepted the upload, but the site could not find the uploaded file to submit it for review.",
     );
+  }
+
+  if (
+    input.requireInFolder &&
+    (!input.uploadFolder || !uploadedFile.parents?.includes(input.uploadFolder.id))
+  ) {
+    throw new Error("The uploaded file is not in this submission's folder.");
   }
 
   await trySetAnyoneCanView(accessToken, uploadedFile.id);

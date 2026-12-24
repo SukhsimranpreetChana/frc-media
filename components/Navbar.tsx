@@ -1,14 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { FmcLogo } from "@/components/BrandLogos";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/teams", label: "Teams" },
   { href: "/upload", label: "Upload" },
+  { href: "/competitions", label: "Competitions" },
   { href: "/commissions", label: "Commissions" },
   { href: "/contact", label: "Contact" },
 ];
@@ -23,15 +24,8 @@ export default function Navbar() {
     <header className="site-header no-route-transition relative z-50 bg-transparent">
       <nav className="nav-bar-surface flex w-full flex-col justify-center gap-4 rounded-2xl border-2 border-[#F85259]/50 px-6 py-4 shadow-[0_10px_0_rgba(23,0,28,0.22)] xl:flex-row xl:items-center xl:justify-between">
         <div className="nav-brand-row flex items-start justify-between gap-3">
-          <Link className="nav-brand-link flex min-w-0 items-center gap-3 text-left" href="/">
-            <Image
-              alt="FIRST Media Community logo"
-              className="h-auto w-20 shrink-0 object-contain xl:w-24 2xl:w-32"
-              height={108}
-              priority
-              src="/fmc-logo.png"
-              width={212}
-            />
+          <Link className="nav-brand-link flex min-w-0 items-center text-left" href="/">
+            <FmcLogo alt="" className="nav-brand-logo" priority />
             <span className="font-primary nav-brand-name min-w-0 text-lg leading-tight text-white xl:text-xl 2xl:text-2xl">
               FIRST MEDIA COMMUNITY
             </span>
