@@ -90,6 +90,7 @@ function prizeRules(extra: string[]): CompetitionRuleSection {
     items: [
       "Only the top 3 win: $450 for 1st, $200 for 2nd, and $100 for 3rd.",
       "Prizes are FRCtees credit, not cash. Credit can only be spent on FRCtees services, including a bulk order.",
+      "Credit expires December 31, 2027.",
       "Prizes go to the team, not to one person. We'll reach out by email, or through a ticket in the FMC Discord server.",
       "That's $1,500 in credit across both competitions, with six winners in total.",
       ...extra,
