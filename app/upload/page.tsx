@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import PublicMediaUpload from "@/components/PublicMediaUpload";
 import UploadLeaderboard from "@/components/UploadLeaderboard";
+import UploadModeSwitch from "@/components/UploadModeSwitch";
 
 const alexCredit = "Photo taken by FMC Member Alex on 5193.";
 
 type UploadPageProps = {
   searchParams: Promise<{
     team?: string | string[];
+    type?: string | string[];
   }>;
 };
 
 export const metadata: Metadata = {
   title: "Upload | FIRST Media Community",
   description:
-    "Submit team media with a team number, year, and media file for admin review.",
+    "Submit team photos and videos, or your team's brand kit (logos, colors, fonts), for admin review.",
   keywords: [
     "upload FRC media",
     "submit FRC photos",
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     "team media submission",
     "FRC photo archive upload",
     "FRC video archive upload",
+    "FRC team brand kit",
+    "FRC team logo",
   ],
 };
 
@@ -41,6 +44,8 @@ function getDigitsOnly(value: string) {
 export default async function UploadPage({ searchParams }: UploadPageProps) {
   const params = await searchParams;
   const initialTeamNumber = getDigitsOnly(getSearchParamValue(params.team));
+  const initialMode =
+    getSearchParamValue(params.type) === "branding" ? "branding" : "media";
 
   return (
     // This page keeps its original centered layout, so it opts out of grid snapping.
@@ -50,9 +55,9 @@ export default async function UploadPage({ searchParams }: UploadPageProps) {
           <p className="text-sm text-[#72007E]">Public uploads</p>
           <h1 className="mt-2 text-3xl text-[#17001C]">Upload</h1>
           <p className="mt-4 text-[#17001C]/80">
-            Submit team media with a team number, year, and media file. FMC
-            saves uploads to Google Drive, then approved clips show up in team
-            search from newest to oldest year.
+            Submit team media with a team number, year, and media file, or
+            share your team&apos;s brand kit. FMC saves uploads to Google Drive,
+            then approved submissions show up in team search.
           </p>
         </div>
         <figure className="scrap-card scrap-card--taped group mb-10 rotate-[-0.5deg] overflow-hidden p-3">
@@ -69,7 +74,10 @@ export default async function UploadPage({ searchParams }: UploadPageProps) {
           </div>
         </figure>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <PublicMediaUpload initialTeamNumber={initialTeamNumber} />
+          <UploadModeSwitch
+            initialMode={initialMode}
+            initialTeamNumber={initialTeamNumber}
+          />
           <UploadLeaderboard />
         </div>
       </section>

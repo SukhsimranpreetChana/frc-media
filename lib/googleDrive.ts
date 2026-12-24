@@ -785,6 +785,45 @@ export async function createGoogleDriveUploadFolderForSubmission(input: {
   };
 }
 
+// Brand kits live apart from clips: <root>/Brand Kits/Team <n>/<submitter>.
+export async function createGoogleDriveBrandKitFolder(input: {
+  teamNumber: string;
+  submittedBy: string;
+}): Promise<GoogleDriveUploadFolder> {
+  const accessToken = await getGoogleAccessToken();
+  const rootFolderId = getRequiredEnv("GOOGLE_DRIVE_ROOT_FOLDER_ID");
+  const brandKitsFolderId = await getOrCreateFolder(
+    accessToken,
+    "Brand Kits",
+    rootFolderId,
+  );
+  const teamFolderId = await getOrCreateFolder(
+    accessToken,
+    `Team ${input.teamNumber}`,
+    brandKitsFolderId,
+  );
+  const existingFolders = await listFolders(accessToken, teamFolderId);
+  const submitterFolderName = getNextFolderName(
+    sanitizeFolderName(input.submittedBy),
+    existingFolders
+      .map((folder) => folder.name)
+      .filter((name): name is string => Boolean(name)),
+  );
+  const submitterFolderId = await createFolder(
+    accessToken,
+    submitterFolderName,
+    teamFolderId,
+  );
+
+  await trySetAnyoneCanView(accessToken, submitterFolderId);
+
+  return {
+    id: submitterFolderId,
+    name: submitterFolderName,
+    url: `https://drive.google.com/drive/folders/${submitterFolderId}`,
+  };
+}
+
 // Entries live apart from clips: <root>/Competitions/<competition>/Team <n> - <handle>.
 export async function createGoogleDriveCompetitionFolder(input: {
   competitionName: string;
