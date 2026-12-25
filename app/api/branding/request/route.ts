@@ -35,6 +35,9 @@ function getDraft(input: { teamNumber: string; teamName: string; name: string; u
       "Thank you!",
       "FIRST Media Community",
       site,
+      "",
+      "--",
+      "This email was started from a request form on firstmediacommunity.org and sent by an FMC admin. Replies go to a real person on our team.",
     ].join("\n"),
   };
 }

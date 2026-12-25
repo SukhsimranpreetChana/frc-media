@@ -502,7 +502,7 @@ function findColors(html: string, css: string) {
 }
 
 const ignoredFontPattern =
-  /icon|awesome|glyph|dashicons|icomoon|eicons|swiper|slick|revicons|themify|genericons|woocommerce|ui-font|wixfreemium|^astra$|^wf_|^madefor|^helvetica|^arial|^times|^georgia|^verdana|^tahoma|^courier|^segoe|^roboto mono$|^system-ui|^inherit$|^initial$|serif$|^monospace$|^cursive$|^fantasy$|^-apple-system|^blinkmacsystemfont/i;
+  /icon|awesome|^wsocial|glyph|dashicons|icomoon|eicons|swiper|slick|revicons|themify|genericons|woocommerce|ui-font|wixfreemium|^astra$|^wf_|^madefor|^helvetica|^arial|^times|^georgia|^verdana|^tahoma|^courier|^segoe|^roboto mono$|^system-ui|^inherit$|^initial$|serif$|^monospace$|^cursive$|^fantasy$|^-apple-system|^blinkmacsystemfont/i;
 
 function safeDecode(value: string) {
   try {
